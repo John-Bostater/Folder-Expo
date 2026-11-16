@@ -1,5 +1,5 @@
 # **Folder Expo**
-VS Code Explorer-Based Extension for quickly switching between folders & managing folder references.
+VS Code Explorer-Based Extension for quickly switching between folders & managing their references.
 
 <br>
 
@@ -50,7 +50,7 @@ VS Code Explorer-Based Extension for quickly switching between folders & managin
 <br>
 
 
-## Questions & Answers
+## **Questions & Answers**
 
  Does **Delete Current Folder Open** &nbsp; and &nbsp; **Delete Specific Folder** mean those folders will be deleted from my computer?
 
@@ -60,6 +60,6 @@ It won't actually delete those folders from your computer itself (Some clarifica
 <br>
 
 
-## Why I created this
+## **Why I created this**
 I like to have extensions within the Explorer View & I find project managers to be helpful. <br>
 There does not appear to be a similar extension on the marketplace (that I can find) so I made my own.

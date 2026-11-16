@@ -55,7 +55,7 @@
 //-------------------------------------------------------------------------------------------------------------------------------
 
   //[Create the data JSON if it DNE] (everytime we save a directory it will store here & we will use a simplified name (the last dir of the path))
-    if(!fs.existsSync(userJson)){ fs.writeFileSync(userJson, ""); }
+    if(!fs.existsSync(userJson)){ fs.writeFileSync(userJson, "{}"); }
 
   //List of folders in the user's workspace
     const folders = vscode.workspace.workspaceFolders;
@@ -77,7 +77,7 @@
     }
 
   //Else, create the JSON for the user's saved preferenecs
-    else{ fs.writeFileSync(userSettingsJson, ""); }
+    else{ fs.writeFileSync(userSettingsJson, "{}"); }
 
 
 //-------------------------------------------------------------------------------------------------------------------------------
