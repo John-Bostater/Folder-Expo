@@ -4,7 +4,7 @@
 
 VS Code Explorer-Based Extension for quickly switching between folders & managing their references.
 
-[**Privacy Statement**](info/PrivacyPolicy.md)
+[**Privacy Statement**](PrivacyPolicy.md)
 
 <br>
 
