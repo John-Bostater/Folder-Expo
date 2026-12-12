@@ -90,17 +90,14 @@
           //[Save Folder - Command Registry]
             vscode.commands.registerCommand("saveCurrentDirectory", () => {
 
-              //Return if the directory already exists
-
-
               //Save the current directory open
-                const folders = vscode.workspace.workspaceFolders;
+                const workSpaceFolders = vscode.workspace.workspaceFolders;
 
               //[Error Handling] No folder currently open
-                if(!folders || folders.length === 0) { vscode.window.showInformationMessage("[Error]: No folder is currently open."); return; }
+                if(!workSpaceFolders || workSpaceFolders.length === 0) { vscode.window.showInformationMessage("[Error]: No folder is currently open."); return; }
 
               //First folder in the current workspace
-                currentFolderPath = folders[0].uri.fsPath;
+                currentFolderPath = workSpaceFolders[0].uri.fsPath;
 
               //Function for creating a folder entry in the Dropdown
                 SaveDirectory(currentFolderPath);
@@ -124,19 +121,51 @@
             }),
 
 
-          //[Remove the Current Directory from the Dropdown]
-          //    Call upon the function, pass our object as a parameter too 
-            vscode.commands.registerCommand("deleteCurrentDirectory", () => { RemoveDirectory(path.basename(currentFolderPath)); directoryProvider.refresh(); }),
-
-
           //[Remove a specific file from the directory]
             vscode.commands.registerCommand("deleteSpecificDirectory", () => {
 
-              //[Turn ON the Flag to remove the next Folder Clicked upon]
-                if(!specificRemoveFlag){ specificRemoveFlag = true; vscode.window.showInformationMessage("*Next Folder Clicked upon will be DELETED"); }
+              //Populate the dropdown list with the names of all the folders, having the user type a folder's name (as listed in the dropdown) will remove said Folder
+              //  (if the data has not been populated already)
+                const removeSpecificFolder = vscode.window.createQuickPick();
 
-              //[Else, turn OFF the flag]
-                else{ specificRemoveFlag = false; vscode.window.showInformationMessage("*Next Folder Clicked upon will be OPENED"); }
+              //Place names in the list options
+                removeSpecificFolder.items = allDirectoryNames.map(name => ({ label: name }));
+                
+
+              //Background Text
+                removeSpecificFolder.placeholder = "Type or Select the Folder you'd like to Remove...";
+                  //Only Allow one name for selection
+                    removeSpecificFolder.canSelectMany = false;
+
+
+              //User makes Selection/Accepts event-handling
+                removeSpecificFolder.onDidAccept(() => {
+
+                  //Gather the Selected Item
+                    const selectedItem = removeSpecificFolder.selectedItems[0];
+
+                  //Set the Selected Item (ternary operation)
+                    const folderName = selectedItem ? selectedItem.label : removeSpecificFolder.value;
+
+
+                  //[User Deleting Current Folder Opened]
+                    if(folderName.substring(0,2) == "[ "){ RemoveDirectory(path.basename(currentFolderPath)); directoryProvider.refresh(); }
+
+                  //Else, [Remove the folder via our method]
+                    else{ RemoveDirectory(folderName); }
+
+
+                  //Hide the panel after the user's selection
+                    removeSpecificFolder.hide();
+
+                });
+
+              //User has hidden the panel, dispose of old data
+                removeSpecificFolder.onDidHide(() => removeSpecificFolder.dispose());
+
+
+              //Show the  Input Panel
+                removeSpecificFolder.show();
 
             }),
 
@@ -281,6 +310,7 @@
           //[Go to the map, delete the name]
             directoryMap.delete(nameToRemove);
 
+
           //[Remove from the array too]
           // Deleting currently opened folder
             if(allDirectoryNames.includes(CurrentFolderFormatting(nameToRemove))){ allDirectoryNames.splice(allDirectoryNames.indexOf(CurrentFolderFormatting(nameToRemove)), 1); }
@@ -288,11 +318,15 @@
           // Else, regular folder deletion
             else{ allDirectoryNames.splice(allDirectoryNames.indexOf(nameToRemove), 1); }
 
+
           //Convert Map -> Object
             const pathObject = Object.fromEntries(directoryMap);
 
           //Write the JSON file data
             fs.writeFileSync(userJson, JSON.stringify(pathObject, null, 4));
+
+          //Refresh the Dropdown/provider
+            directoryProvider.refresh();
 
           //Inform the user' the directory has been removed
             vscode.window.showInformationMessage(`Removing Folder from the Dropdown menu: [${nameToRemove}]`);
@@ -448,13 +482,10 @@
                     new Button("Save Current Folder Open", "", "saveCurrentDirectory"),
 
                   //[Add new Directory via Path]
-                    new Button("Add Folder via Path", "", "saveDirectoryViaPath"),
+                    new Button("Save Folder via it's Path", "", "saveDirectoryViaPath"),
 
-                  //[Delete Current Directory]
-                    new Button("Delete Current Folder Open", "", "deleteCurrentDirectory"),
-
-                  //[Delete Specific Folder]
-                    new Button("Delete Specific Folder", "", "deleteSpecificDirectory"),
+                  //[Delete Folder]
+                    new Button("Remove a Folder", "", "deleteSpecificDirectory"),
 
                   //[Revert Deletion]
                     new Button("Revert Deletion", "", "revertDeletion"),
@@ -525,13 +556,10 @@
               if(buttonName == "Save Current Folder Open"){ this.iconPath = new vscode.ThemeIcon("save"); }
 
             //[Add new Directory via Path]
-              else if(buttonName == "Add Folder via Path"){ this.iconPath = new vscode.ThemeIcon("plus"); }
+              else if(buttonName == "Save Folder via it's Path"){ this.iconPath = new vscode.ThemeIcon("plus"); }
 
             //[Delete Specific Folder Button]
-              else if(buttonName == "Delete Specific Folder"){ this.iconPath = new vscode.ThemeIcon("dash"); }
-
-            //[Delete Current Folder Button]
-              else if(buttonName == "Delete Current Folder Open"){ this.iconPath = new vscode.ThemeIcon("x"); }
+              else if(buttonName == "Remove a Folder"){ this.iconPath = new vscode.ThemeIcon("x"); }
 
             //[Organize Folders Button]
               else if(buttonName == "Organize Folders (A-Z)"){ this.iconPath = new vscode.ThemeIcon("book"); }
