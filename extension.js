@@ -7,18 +7,15 @@
 	Simple Extension for saving directories and opening them quickly via the Explorer's Side-Panel UI Interface.
 
 
-[TO DO!!]:
+[TO DO]:
 
-  - Find a way to allow user's to input and save paths to other folders (not just save the current folder open)
-
-  - Automatically organize the user's data alphabetically everytime a new directory is added?
-
-  - Create a new JSON called,  [UserExpoSettings.json]  
-      which will hold a flag on whether or not the user would like all new directories added to be in alphabetical order
+  - Automatically organize the user's data alphabetically everytime a new directory is added (keep debating this lol)
 
   - Make a json so if the user closes VS Code, they can still bring back any previously deleted path(s) via the revert button)
       We will have to load the data from that json upon every load of the program to the "removedDirectorys" array
         You should store up to 5 or 10 reverts within this JSON if you do pursue this idea
+
+  - Finish the Uninstall Script
 
 */
 
@@ -36,16 +33,16 @@
   //Constants
     const userName = os.userInfo().username;
     const userJson = path.join("C:", "Users", userName, "AppData", "Roaming", "Code", "User", "globalStorage", "UserDirectoryData.json");
-    const userSettingsJson = path.join("C:", "Users", userName, "AppData", "Roaming", "Code", "User", "globalStorage", "UserExpoSettings.json");
     const lastFolderVisitedTxt = path.join("C:", "Users", userName, "AppData", "Roaming", "Code", "User", "globalStorage", "LastFolderVisited.txt");
 
   //Variables
+    var directoryProvider;
     var currentFolderPath = "";
+    var inputFilePath = "";
     var allDirectoryNames = [];
     var directoryMap = new Map();
     var removedDirectories = [];
     var specificRemoveFlag = false;
-    var organizedDataFlag = false;
 
 //-------------------------------------------------------------------------------------------------------------------------------------
 
@@ -63,23 +60,6 @@
   //[Collect the current folder path (if one is open)]
     if(folders) { if(folders.length != 0) currentFolderPath = folders[0].uri.fsPath; console.log(`Current folder Name: ${path.basename(currentFolderPath)}`); }
 
-
-//[TO DO!!]
-//   [Second Idea]:  Have this JSON also hold references to the directories the user has deleted
-//        (in-case user would like to revert after chaning their directory)
-
-  //[User Settings Data JSON Exists]
-    if(fs.existsSync(userSettingsJson)){
-
-      //Load the flag on whether the user would like to have saved folders automatically be organized (A-Z)
-        //Code here...
-
-    }
-
-  //Else, create the JSON for the user's saved preferenecs
-    else{ fs.writeFileSync(userSettingsJson, "{}"); }
-
-
 //-------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -92,7 +72,7 @@
 
 
       //Reference to the provider of Changing our directory/folder
-        const directoryProvider = new DirectoryChanger();
+        directoryProvider = new DirectoryChanger();
 
       //Register the Extension to the Side-Panel tree
         vscode.window.registerTreeDataProvider("folderExpo", directoryProvider );
@@ -128,6 +108,19 @@
 
               //Refresh the Directory Provider
                 directoryProvider.refresh();
+
+            }),
+
+
+//[NEW!!]
+          //[Save Folder via Inputting Path]
+            vscode.commands.registerCommand("saveDirectoryViaPath", () => {
+
+              //Collect the folder path via the user's decision
+                CollectPathFromInput();
+
+              //[DEBUG!!]
+                console.log("Path Inserted by User: " + inputFilePath);
 
             }),
 
@@ -389,6 +382,33 @@
     }
 
 
+//[NEW!!]
+  //Async function to collect the user's entered path into the inputBox
+    async function CollectPathFromInput(){
+
+      //Activate the Input Box
+        inputFilePath = await vscode.window.showInputBox({ placeHolder: "Enter the folder path here..." });
+
+
+      //Check whether the user cancelled
+        if(inputFilePath === undefined){ vscode.window.showInformationMessage("No Folder Path Entered"); return; }
+
+      //Else if, the path Exists, add the new dir to the user's list (if it exists)
+        else if(fs.existsSync(inputFilePath)){
+
+          //Function for creating a folder entry in the Dropdown
+            SaveDirectory(inputFilePath);
+
+          //Refresh the Directory Provider
+            directoryProvider.refresh();
+
+        }
+
+      //Else invalid file path, 
+        else{ vscode.window.showErrorMessage("Invalid Folder Path Entered, please try again."); return; }
+
+    }
+
 //-----------------------------------------------------------------------------------------------------------------------------
 
 
@@ -429,6 +449,12 @@
                   //[Save the Current Folder]
                     new Button("Save Current Folder Open", "", "saveCurrentDirectory"),
 
+//[NEW!!]
+//  Allows a user to enter a directory's path directly via the Input Space at the top of VS Code
+
+                  //[Add new Directory via Path]
+                    new Button("Add Folder via Path", "", "saveDirectoryViaPath"),
+
                   //[Delete Current Directory]
                     new Button("Delete Current Folder Open", "", "deleteCurrentDirectory"),
 
@@ -440,12 +466,6 @@
 
                   //[Sort the Dropdown Alphabetically]
                     new Button("Organize Folders (A-Z)", "", "alphabeticOrganizeDirectory"),
-
-//[NEW!!]
-
-//[TO DO!!]
-//  Implement the following below, do so by checking if there is currently a folder opened & save it's name if it is & there is not already a name saved.
-//    Save the name either when the user switches to another folder via the Extension (double-clicking folder name) or when the user closes/shutdowns the program or other methods (if possible)
 
                   //[Open Last Folder Visited Deletion]
                     new Button("Open Last Folder Visited", "", "latestFolderOpened"),
@@ -508,6 +528,10 @@
 
             //[Add Folder Button]
               if(buttonName == "Save Current Folder Open"){ this.iconPath = new vscode.ThemeIcon("save"); }
+
+//[NEW!!]
+            //[Add new Directory via Path]
+              else if(buttonName == "Add Folder via Path"){ this.iconPath = new vscode.ThemeIcon("plus"); }
 
             //[Delete Specific Folder Button]
               else if(buttonName == "Delete Specific Folder"){ this.iconPath = new vscode.ThemeIcon("dash"); }

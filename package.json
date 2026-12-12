@@ -23,6 +23,10 @@
     "url": "https://github.com/John-Bostater/Folder-Expo"
   },
 
+  "scripts": {
+      "vscode:uninstall": "node ./uninstall.js"
+  },
+
   "contributes": {
     "views": {
       "explorer": [

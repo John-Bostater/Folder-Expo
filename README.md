@@ -1,4 +1,7 @@
 # **Folder Expo**
+
+**[Windows OS only]**
+
 VS Code Explorer-Based Extension for quickly switching between folders & managing their references.
 
 <br>
@@ -52,9 +55,9 @@ VS Code Explorer-Based Extension for quickly switching between folders & managin
 
 ## **Questions & Answers**
 
- Does **Delete Current Folder Open** &nbsp; and &nbsp; **Delete Specific Folder** mean those folders will be deleted from my computer?
+Does **Delete Current Folder Open** &nbsp; and &nbsp; **Delete Specific Folder** mean those folders will be deleted from my computer?
 
-- **No**  &nbsp; *Delete Current Folder Open* &nbsp; and &nbsp; *Delete Specific Folder*  means to Add or remove the folder's reference to the Dropdown list 'Folder Expo'. <br>
+- **No**  &nbsp; *Delete Current Folder Open* &nbsp; and &nbsp; *Delete Specific Folder*  &nbsp; means to Add or remove the folder's reference within the Dropdown list 'Folder Expo'. <br>
 It won't actually delete those folders from your computer itself (Some clarification for those who are unsure)
 
 <br>
