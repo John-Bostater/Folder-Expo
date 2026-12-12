@@ -112,7 +112,6 @@
             }),
 
 
-//[NEW!!]
           //[Save Folder via Inputting Path]
             vscode.commands.registerCommand("saveDirectoryViaPath", () => {
 
@@ -382,7 +381,6 @@
     }
 
 
-//[NEW!!]
   //Async function to collect the user's entered path into the inputBox
     async function CollectPathFromInput(){
 
@@ -448,9 +446,6 @@
 
                   //[Save the Current Folder]
                     new Button("Save Current Folder Open", "", "saveCurrentDirectory"),
-
-//[NEW!!]
-//  Allows a user to enter a directory's path directly via the Input Space at the top of VS Code
 
                   //[Add new Directory via Path]
                     new Button("Add Folder via Path", "", "saveDirectoryViaPath"),
@@ -529,7 +524,6 @@
             //[Add Folder Button]
               if(buttonName == "Save Current Folder Open"){ this.iconPath = new vscode.ThemeIcon("save"); }
 
-//[NEW!!]
             //[Add new Directory via Path]
               else if(buttonName == "Add Folder via Path"){ this.iconPath = new vscode.ThemeIcon("plus"); }
 
