@@ -4,6 +4,16 @@
 
 VS Code Explorer-Based Extension for quickly switching between folders & managing their references.
 
+[**Privacy Statement**](info/PrivacyPolicy.md)
+
+<br>
+
+
+## **Program Functionality**
+
+### *Version 0.7.0 &nbsp; (Latest)*
+![Preview](UpdatedFunctionality.png)
+
 <br>
 
 
@@ -41,14 +51,6 @@ VS Code Explorer-Based Extension for quickly switching between folders & managin
 
 
 *Updated Video Demonstrations Coming Soon!*
-
-<br>
-
-
-## **Screenshot of Updated Functionality**
-
-### Program Functionality &nbsp;&nbsp;&nbsp; (**Version 0.5.0** *Latest*)
-![Preview](UpdatedFunctionality.png)
 
 <br>
 
